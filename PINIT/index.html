@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/industry-92583eef-5eee-40f2-b264-43a632219fef/styles.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="_ds/industry-92583eef-5eee-40f2-b264-43a632219fef/_ds_bundle.js"></script>
+<style>
+  :root {
+    --color-accent: #B82727;
+    --color-accent-2: #B82727;
+    --color-accent-100: #fdefee;
+    --color-accent-200: #f9d8d6;
+    --color-accent-300: #f0b4b1;
+    --color-accent-400: #e08a86;
+    --color-accent-500: #d0605b;
+    --color-accent-600: #B82727;
+    --color-accent-700: #94201f;
+    --color-accent-800: #6b1817;
+    --color-accent-900: #451010;
+    --color-accent-2-100: #fdefee;
+    --color-accent-2-200: #f9d8d6;
+    --color-accent-2-300: #f0b4b1;
+    --color-accent-2-400: #e08a86;
+    --color-accent-2-500: #d0605b;
+    --color-accent-2-600: #B82727;
+    --color-accent-2-700: #94201f;
+    --color-accent-2-800: #6b1817;
+    --color-accent-2-900: #451010;
+  }
+  body { margin:0; }
+  html.dark {
+    --color-bg:#141719; --color-surface:#1e2225; --color-text:#e9eaeb;
+    --color-divider: color-mix(in srgb, #e9eaeb 22%, transparent);
+    --color-accent:#d94b46; --color-accent-2:#d94b46;
+    --color-accent-100:#3b1211; --color-accent-200:#5a1917; --color-accent-300:#7d201d;
+    --color-accent-400:#a12522; --color-accent-500:#c43b37; --color-accent-600:#d95f5b;
+    --color-accent-700:#ea8b87; --color-accent-800:#f4b6b3; --color-accent-900:#fbdad8;
+    --color-accent-2-100:#3b1211; --color-accent-2-200:#5a1917; --color-accent-2-300:#7d201d;
+    --color-accent-2-400:#a12522; --color-accent-2-500:#c43b37; --color-accent-2-600:#d95f5b;
+    --color-accent-2-700:#ea8b87; --color-accent-2-800:#f4b6b3; --color-accent-2-900:#fbdad8;
+    --color-neutral-100:#2b2b2d; --color-neutral-200:#424244; --color-neutral-300:#5d5d60;
+    --color-neutral-400:#7a7a7d; --color-neutral-500:#98989b; --color-neutral-600:#b7b7ba;
+    --color-neutral-700:#d4d4d7; --color-neutral-800:#e7e7ea; --color-neutral-900:#f5f5f8;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+    --shadow-md: 0 3px 10px rgba(0,0,0,0.55);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.6);
+    color-scheme: dark;
+  }
+  html.dark body { background: var(--color-bg); }
+  html.dark .leaflet-control-attribution { background: color-mix(in srgb, #141719 78%, transparent) !important; color: var(--color-neutral-600); }
+  html.dark .leaflet-control-attribution a { color: var(--color-accent-700) !important; }
+  a { color: var(--color-accent-700); }
+  a:hover { color: var(--color-accent-900); }
+  .gridpaper { background-image:
+     linear-gradient(to right, color-mix(in srgb, var(--color-text) 6%, transparent) 1px, transparent 1px),
+     linear-gradient(to bottom, color-mix(in srgb, var(--color-text) 6%, transparent) 1px, transparent 1px);
+     background-size: 28px 28px; }
+  .hoverline:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+  .leaflet-container { background: var(--color-surface); font-family: var(--font-body); }
+  .leaflet-control-zoom a, .leaflet-bar a {
+    border-radius: 0 !important; border-color: var(--color-divider) !important;
+    color: var(--color-text) !important; font-family: var(--font-heading);
+  }
+  .leaflet-control-zoom a:hover { background: var(--color-accent-100) !important; color: var(--color-accent-700) !important; }
+  .leaflet-bar { border-radius: 0 !important; box-shadow: var(--shadow-sm) !important; }
+  .leaflet-control-attribution { font-size: 10px !important; background: color-mix(in srgb, #fff 78%, transparent) !important; }
+  .pinchip {
+    display: inline-block; padding: 3px 6px; font-family: var(--font-heading); font-size: 12px;
+    letter-spacing: 0.06em; white-space: nowrap; border: 1px solid var(--color-divider);
+    cursor: pointer; box-shadow: var(--shadow-sm);
+  }
+  .pinchip::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px; width: 1px; height: 5px;
+    background: var(--color-accent-800);
+  }
+  .pinchip.st-open { background: var(--color-bg); color: var(--color-text); }
+  .pinchip.st-in_progress { background: var(--color-accent-300); color: var(--color-accent-900); }
+  .pinchip.st-resolved { background: var(--color-accent-900); color: var(--color-bg); border-color: var(--color-accent-900); }
+  .draftpin {
+    width: 18px; height: 18px; border: 2px solid var(--color-accent-800); background: var(--color-accent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+  * { -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+  .scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .chiprow { scrollbar-width: none; }
+  .chiprow::-webkit-scrollbar { display: none; }
+  .tabbar, .mobonly { display: none; }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    flex: 1; min-height: 56px; background: transparent; border: none; cursor: pointer;
+    font-family: var(--font-heading); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-text) 55%, transparent); padding: 6px 2px;
+  }
+  .tab.on { color: var(--color-accent); }
+  .tab.cta { color: var(--color-bg); }
+
+  @media (max-width: 900px) {
+    .deskonly { display: none !important; }
+    .rsplit { grid-template-columns: 1fr !important; }
+    .rgrid-4 { grid-template-columns: repeat(3, 1fr) !important; }
+    .rpad { padding-left: 16px !important; padding-right: 16px !important; }
+    .nosticky { position: static !important; }
+  }
+  @media (max-width: 620px) {
+    .tabbar { display: flex !important; }
+    .mobhide { display: none !important; }
+    .mobonly { display: block !important; }
+    .rhead { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+    .rhead .btn { width: 100%; justify-content: center; min-height: 46px; }
+    .rhead > span[style*="height:1px"] { display: none; }
+    .rgrid-4, .rgrid-3, .rgrid-2 { grid-template-columns: 1fr !important; }
+    .rstats { grid-template-columns: 1fr 1fr !important; }
+    .rstats > * { border-right: none !important; border-bottom: 1px solid var(--color-divider); }
+    .rpad { padding-left: 14px !important; padding-right: 14px !important; }
+    .rpadtop { padding-top: 26px !important; padding-bottom: 30px !important; }
+    .rgap { gap: 22px !important; }
+    .rmap { aspect-ratio: auto !important; height: 56vh !important; min-height: 320px; }
+    .rmapsm { aspect-ratio: 4/3 !important; }
+    .rlist { max-height: none !important; overflow: visible !important; }
+    .rbtn { width: 100% !important; justify-content: center !important; min-height: 48px; }
+    .rrow { flex-direction: column !important; align-items: stretch !important; }
+    .rbars { grid-template-columns: 88px 1fr 34px !important; font-size: 12px !important; }
+    .rstepcell { border-right: none !important; border-bottom: 1px solid var(--color-divider) !important; }
+    .rpie { flex-direction: column !important; align-items: flex-start !important; }
+    .rright { text-align: left !important; }
+  }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:var(--color-bg); color:var(--color-text); font-family:var(--font-body); padding-bottom:env(safe-area-inset-bottom)">
+
+  <header style="position:sticky; top:0; z-index:40; background:var(--color-bg); border-bottom:1px solid var(--color-divider)">
+    <div class="rpad" style="max-width:1240px; margin:0 auto; display:flex; align-items:center; gap:14px; padding:10px 24px">
+      <div style="display:flex; align-items:center; gap:12px; margin-right:auto; cursor:pointer" onClick="{{ goHome }}">
+        <div class="blueprint" style="width: 38px; height: 38px; display: grid; place-items: center; color: var(--color-bg); font-family: Helvetica; font-size: 8px; letter-spacing: 0.02em; background-color: #B82727">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>PIN IT</div>
+        <div style="line-height:1.1">
+          <div class="mobhide" style="font-family:var(--font-heading); font-size:clamp(14px, 3.6vw, 19px); letter-spacing:0.01em; line-height:1.05">PUBLIC INFRASTRUCTURE AND NEIGHBORHOOD - ISSUE TRACKER</div>
+        <div class="mobonly" style="line-height:1.05">
+          <div style="font-family:var(--font-heading); font-size:17px; letter-spacing:0.02em">PIN IT</div>
+          <div style="font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Cebu City issue tracker</div>
+        </div>
+          
+        </div>
+      </div>
+
+      <nav class="deskonly" style="display:flex; align-items:center; gap:18px">
+        <a href="#" onClick="{{ goHome }}" style="text-decoration:none; color:inherit; font-size:13px; letter-spacing:0.06em; text-transform:uppercase">How it works</a>
+        <a href="#" onClick="{{ goMap }}" style="text-decoration:none; color:inherit; font-size:13px; letter-spacing:0.06em; text-transform:uppercase">Live map</a>
+        <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+          <a href="#" onClick="{{ goSummary }}" style="text-decoration:none; color:inherit; font-size:13px; letter-spacing:0.06em; text-transform:uppercase">Weekly summary</a>
+        </sc-if>
+      </nav>
+
+      <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+        <button class="btn btn-secondary deskonly" onClick="{{ goAdmin }}" style="position:relative">
+          Desk
+          <sc-if value="{{ hasUnseen }}" hint-placeholder-val="{{ true }}">
+            <span style="display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 4px; margin-left:6px; background:var(--color-accent); color:var(--color-bg); font-size:11px">{{ unseenCount }}</span>
+          </sc-if>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; align-items:center; gap:10px">
+          <div class="mobhide" style="text-align:right; line-height:1.15">
+            <div style="font-size:13px; font-weight:500">{{ userName }}</div>
+            <div style="font-size:11px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ userRoleLabel }}</div>
+          </div>
+          <button class="btn btn-ghost" onClick="{{ signOut }}" style="font-size:12px">Sign out</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ signedOut }}" hint-placeholder-val="{{ true }}">
+        <button class="btn btn-primary blueprint deskonly" onClick="{{ goAuth }}">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          Sign in
+        </button>
+      </sc-if>
+      <button class="blueprint" onClick="{{ toggleTheme }}" title="{{ themeLabel }}" aria-label="{{ themeLabel }}" style="width:34px; height:34px; flex:none; display:grid; place-items:center; background:transparent; border:1px solid var(--color-divider); color:var(--color-text); cursor:pointer">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+        </sc-if>
+        <sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </sc-if>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ LANDING ══ -->
+  <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+  <main>
+    <section class="gridpaper" style="border-bottom:1px solid var(--color-divider)">
+      <div class="rsplit rpad rpadtop rgap" style="max-width:1240px; margin:0 auto; padding:64px 24px 56px; display:grid; grid-template-columns:1.15fr 1fr; gap:56px; align-items:center">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px">
+            <span style="width:26px; height:1px; background:var(--color-accent)"></span>
+            <span style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--color-accent-700)">CITIZENS REPORT PORTAL</span>
+          </div>
+          <h1 style="font-size:clamp(40px, 11vw, 66px); line-height:0.96; margin:0 0 16px; text-wrap:balance">See it. Pin it.<br>Report it.</h1>
+          <div style="font-size:17px; max-width:52ch; margin-bottom:26px; color:color-mix(in srgb, var(--color-text) 78%, transparent)"><p data-pm-slice="1 1 []"><b>Garbage not collected?</b> Pin it!<br><b>Flooding in the Area? </b>Pin it!<br><b>Illegal Parking?</b> Pin it!<br><b>Illegal Construction?</b> Pin it!</p></div>
+          <div class="rrow" style="display:flex; gap:12px; flex-wrap:wrap">
+            <button class="btn btn-primary blueprint rbtn" onClick="{{ startReport }}" style="font-size:16px; padding:12px 22px; min-height:48px">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Pin a report
+            </button>
+            <button class="btn btn-secondary rbtn" onClick="{{ goMap }}" style="font-size:16px; padding:12px 22px; min-height:48px">View the live map</button>
+          </div>
+          <div style="display:flex; gap:clamp(18px,6vw,32px); margin-top:30px; padding-top:20px; border-top:1px solid var(--color-divider); flex-wrap:wrap">
+            <div>
+              <div style="font-family:var(--font-heading); font-size:30px; line-height:1">{{ statTotal }}</div>
+              <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Reports filed</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-heading); font-size:30px; line-height:1">{{ statResolved }}</div>
+              <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Resolved</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-heading); font-size:30px; line-height:1">{{ statDays }}</div>
+              <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Avg. days to close</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="blueprint mobhide" style="padding:22px; background:color-mix(in srgb, var(--color-bg) 70%, transparent)">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:14px">Fig. 1 — Cebu City, live</div>
+          <div style="position:relative; aspect-ratio:4/3; border:1px solid var(--color-divider); background:var(--color-surface); overflow:hidden">
+            <div id="heromap" style="position:absolute; inset:0"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:11px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+            <span>Live basemap</span><span>Updated continuously</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rpad rpadtop" style="max-width:1240px; margin:0 auto; padding:64px 24px">
+      <div style="display:flex; align-items:baseline; gap:16px; margin-bottom:36px">
+        <h2 style="font-size:38px; margin:0">Three easy steps</h2>
+        <span style="flex:1; height:1px; background:var(--color-divider)"></span>
+        <span style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Takes about 60 seconds</span>
+      </div>
+      <div class="rgrid-3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0; border:1px solid var(--color-divider)">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+          <div style="{{ s.cellStyle }}">
+            <div style="font-family:var(--font-heading); font-size:74px; line-height:0.8; color:var(--color-accent-300)">{{ s.n }}</div>
+            <h3 style="font-size:27px; margin:18px 0 8px; letter-spacing:0.04em; text-transform:uppercase">{{ s.title }}</h3>
+            <p style="font-size:15px; margin:0; color:color-mix(in srgb, var(--color-text) 75%, transparent)">{{ s.body }}</p>
+            <div style="margin-top:20px; padding-top:14px; border-top:1px dashed var(--color-divider); font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--color-accent-700)">{{ s.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="border-top:1px solid var(--color-divider); border-bottom:1px solid var(--color-divider); background:color-mix(in srgb, var(--color-text) 3%, transparent)">
+      <div class="rpad rpadtop" style="max-width:1240px; margin:0 auto; padding:56px 24px">
+        <div style="display:flex; align-items:baseline; gap:16px; margin-bottom:8px">
+          <h2 style="font-size:34px; margin:0">What you can report</h2>
+          <span style="flex:1; height:1px; background:var(--color-divider)"></span>
+          <span style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">11 categories · routed automatically</span>
+        </div>
+        <p style="max-width:60ch; margin-bottom:28px; color:color-mix(in srgb, var(--color-text) 70%, transparent)">Every category is wired to the Cebu City office responsible for it. The moment you submit, that office and the Mayor's desk are notified.</p>
+        <div class="rgrid-4" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px">
+          <sc-for list="{{ categories }}" as="c" hint-placeholder-count="11">
+            <button class="blueprint hoverline" onClick="{{ c.onStart }}" style="text-align:left; cursor:pointer; background:var(--color-bg); border:1px solid var(--color-divider); padding:14px; display:flex; gap:12px; align-items:flex-start; font-family:var(--font-body); color:inherit">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <span style="font-family:var(--font-heading); font-size:13px; letter-spacing:0.08em; color:var(--color-accent-700); border:1px solid var(--color-accent-300); padding:2px 6px">{{ c.code }}</span>
+              <span style="line-height:1.25">
+                <span style="display:block; font-family:var(--font-heading); font-size:18px">{{ c.name }}</span>
+                <span style="display:block; font-size:12px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ c.office }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section class="rgrid-2 rpad rpadtop" style="max-width:1240px; margin:0 auto; padding:56px 24px 72px; display:grid; grid-template-columns:1fr 1fr; gap:24px">
+      <div class="blueprint" style="padding:24px">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <h3 style="font-size:24px; margin:0 0 10px">Your identity is yours</h3>
+        <p style="font-size:14px; margin:0 0 14px; color:color-mix(in srgb, var(--color-text) 75%, transparent)">Sign in once with your Google account — that's how we keep out spam. Every report after that can be filed <strong>anonymously</strong> if you prefer: your name is hidden from the public map and from department staff.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <span class="tag tag-outline">Google sign-in</span>
+          <span class="tag tag-neutral">Anonymous filing</span>
+          <span class="tag tag-neutral">No location tracking</span>
+        </div>
+      </div>
+      <div class="blueprint" style="padding:24px">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <h3 style="font-size:24px; margin:0 0 10px">Neighbours decide what's urgent</h3>
+        <p style="font-size:14px; margin:0 0 14px; color:color-mix(in srgb, var(--color-text) 75%, transparent)">Anyone can confirm a report they've seen with their own eyes, mark it as already fixed, or leave a comment. Reports with the most confirmations rise to the top of the department's queue at City Hall.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <span class="tag tag-accent">Confirm · still there</span>
+          <span class="tag tag-neutral">Vote · looks solved</span>
+          <span class="tag tag-neutral">Public comments</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ══ AUTH ══ -->
+  <sc-if value="{{ isAuth }}" hint-placeholder-val="{{ false }}">
+  <main class="gridpaper rpad" style="min-height:calc(100vh - 63px); display:grid; place-items:center; padding:48px 24px">
+    <div class="blueprint" style="width:min(460px,100%); padding:32px; background:var(--color-bg)">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+
+      <sc-if value="{{ authIsAccount }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--color-accent-700); margin-bottom:8px">Your account</div>
+          <h2 style="font-size:30px; margin:0 0 4px">{{ userName }}</h2>
+          <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 60%, transparent); margin-bottom:18px">{{ userRoleLabel }}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px">
+            <div style="border:1px solid var(--color-divider); padding:12px">
+              <div style="font-family:var(--font-heading); font-size:30px; line-height:1">{{ myCount }}</div>
+              <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Reports filed</div>
+            </div>
+            <div style="border:1px solid var(--color-divider); padding:12px">
+              <div style="font-family:var(--font-heading); font-size:30px; line-height:1">{{ myResolved }}</div>
+              <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Resolved</div>
+            </div>
+          </div>
+          <div style="display:grid; gap:8px">
+            <button class="btn btn-primary blueprint" onClick="{{ startReport }}" style="min-height:48px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>File a report</button>
+            <button class="btn btn-secondary" onClick="{{ goMap }}" style="min-height:46px">View the live map</button>
+            <button class="btn btn-ghost" onClick="{{ signOut }}" style="min-height:44px">Sign out</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ authIsGoogle }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <div style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--color-accent-700); margin-bottom:8px">Identity</div>
+          <h2 style="font-size:32px; margin:0 0 8px">Register or sign in</h2>
+          <p style="font-size:14px; color:color-mix(in srgb, var(--color-text) 70%, transparent)">Residents sign in with a Google account. We only read your name and email address — nothing is posted on your behalf.</p>
+          <button class="btn btn-secondary btn-block" onClick="{{ googleSignIn }}" style="height:46px; gap:10px; font-size:15px; background:var(--color-bg)">
+            <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24c0-1.6-.1-2.7-.4-3.9H24v7.1h12c-.2 1.9-1.5 4.7-4.4 6.6l6.7 5.2C42.2 35.3 45 30.1 45 24z"></path><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.3c-1.8 1.3-4.3 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8 41 15.4 46 24 46z"></path><path fill="#FBBC05" d="M11.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.7-4.5l-7.1-5.5C2.8 17 2 20.4 2 24s.8 7 2.3 10z"></path><path fill="#EA4335" d="M24 10.6c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.4 29.9 2 24 2 15.4 2 8 7 4.3 14.5l7.1 5.5c1.8-5.3 6.8-9.4 12.6-9.4z"></path></svg>
+            Continue with Google
+          </button>
+          <div style="display:flex; align-items:center; gap:10px; margin:20px 0; color:color-mix(in srgb, var(--color-text) 45%, transparent); font-size:11px; letter-spacing:0.12em">
+            <span style="flex:1; height:1px; background:var(--color-divider)"></span>STAFF ACCESS<span style="flex:1; height:1px; background:var(--color-divider)"></span>
+          </div>
+          <div class="rlist" style="display:grid; gap:8px; max-height:320px; overflow:auto">
+            <sc-for list="{{ staffAccounts }}" as="s" hint-placeholder-count="7">
+              <button class="btn btn-secondary" onClick="{{ s.onPick }}" style="justify-content:space-between; text-align:left; height:auto; padding:9px 12px">
+                <span style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.2">
+                  <span>{{ s.office }}</span>
+                  <span style="font-size:11px; opacity:0.6; font-family:var(--font-body)">{{ s.person }}</span>
+                </span>
+                <span style="font-size:11px; opacity:0.6; font-family:var(--font-body); text-align:right">{{ s.scope }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ══ REPORT WIZARD ══ -->
+  <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
+  <main class="rpad" style="max-width:1240px; margin:0 auto; padding:28px 24px 72px">
+    <div class="chiprow scrollx" style="display:flex; align-items:center; gap:10px; margin-bottom:20px">
+      <button class="btn btn-ghost" onClick="{{ goHome }}" style="padding:0; flex:none">← Cancel</button>
+      <span class="deskonly" style="flex:1; height:1px; background:var(--color-divider)"></span>
+      <sc-for list="{{ wizardSteps }}" as="w" hint-placeholder-count="4">
+        <div style="{{ w.style }}">{{ w.label }}</div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ stepCat }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <h2 style="font-size:34px; margin:0 0 4px">What are you reporting?</h2>
+        <p style="color:color-mix(in srgb, var(--color-text) 70%, transparent); margin-bottom:24px">Pick one. This decides which office receives it.</p>
+        <div class="rgrid-4" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px">
+          <sc-for list="{{ categories }}" as="c" hint-placeholder-count="11">
+            <button class="blueprint hoverline" onClick="{{ c.onPick }}" style="{{ c.pickStyle }}">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <span style="font-family:var(--font-heading); font-size:13px; letter-spacing:0.08em; color:var(--color-accent-700); border:1px solid var(--color-accent-300); padding:2px 6px">{{ c.code }}</span>
+              <span style="line-height:1.25">
+                <span style="display:block; font-family:var(--font-heading); font-size:18px">{{ c.name }}</span>
+                <span style="display:block; font-size:12px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ c.office }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ stepPin }}" hint-placeholder-val="{{ false }}">
+      <div class="rsplit" style="display:grid; grid-template-columns:1fr 320px; gap:24px; align-items:start">
+        <div>
+          <h2 style="font-size:34px; margin:0 0 4px">Pin the location</h2>
+          <p style="color:color-mix(in srgb, var(--color-text) 70%, transparent); margin-bottom:16px">Zoom in and tap the exact spot. Drag the map to move around Cebu City.</p>
+          <div class="blueprint rmap" style="position:relative; aspect-ratio:16/10; border:1px solid var(--color-divider); background:var(--color-surface)">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            <div id="pinmap" style="position:absolute; inset:0; cursor:crosshair"></div>
+            <div style="position:absolute; left:10px; top:10px; z-index:500; background:var(--color-bg); border:1px solid var(--color-divider); padding:5px 10px; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; pointer-events:none">Tap the map to drop your pin</div>
+          </div>
+        </div>
+        <div style="display:grid; gap:16px">
+          <div class="blueprint" style="padding:16px">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:10px">Selected</div>
+            <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px">
+              <span style="font-family:var(--font-heading); font-size:13px; letter-spacing:0.08em; color:var(--color-accent-700); border:1px solid var(--color-accent-300); padding:2px 6px">{{ draftCode }}</span>
+              <span style="font-family:var(--font-heading); font-size:19px">{{ draftCatName }}</span>
+            </div>
+            <div style="font-size:12px; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Coordinates</div>
+            <div style="font-family:var(--font-heading); font-size:17px; letter-spacing:0.04em">{{ draftCoords }}</div>
+            <div style="font-size:12px; margin-top:10px; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Nearest landmark</div>
+            <div style="font-size:14px">{{ draftLandmark }}</div>
+          </div>
+          <button class="btn btn-secondary" onClick="{{ useMyLocation }}" style="min-height:46px">Use my current location</button>
+          <button class="btn btn-primary blueprint" onClick="{{ nextFromPin }}" disabled="{{ pinDisabled }}" style="height:44px">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            Continue to photo
+          </button>
+          <button class="btn btn-ghost" onClick="{{ backToCat }}">← Change category</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ stepPhoto }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:760px">
+        <h2 style="font-size:34px; margin:0 0 4px">Add a photo</h2>
+        <p style="color:color-mix(in srgb, var(--color-text) 70%, transparent); margin-bottom:20px">Photos are uploaded to the Cebu City records system the moment you take them, and stripped of personal metadata.</p>
+        <div class="blueprint duotone" style="aspect-ratio:16/9; display:grid; place-items:center; background:var(--color-surface); overflow:hidden">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}">
+            <div role="img" aria-label="Report photo" style="{{ draftPhotoStyle }}"></div>
+          </sc-if>
+          <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}">
+            <div style="text-align:center; color:color-mix(in srgb, var(--color-text) 45%, transparent)">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 10px"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+              <div style="font-family:var(--font-heading); font-size:19px; letter-spacing:0.06em">NO IMAGE ATTACHED</div>
+            </div>
+          </sc-if>
+        </div>
+        <div class="rrow" style="display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; align-items:center">
+          <label class="btn btn-primary blueprint rbtn" style="min-height:48px; cursor:pointer">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            Take or upload photo
+            <input type="file" accept="image/*" capture="environment" onChange="{{ onPhotoPick }}" style="display:none">
+          </label>
+          <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--color-accent-700)">
+              <span style="width:8px; height:8px; background:var(--color-accent)"></span>Uploaded · {{ photoName }}
+            </div>
+          </sc-if>
+          <span style="flex:1"></span>
+          <button class="btn btn-ghost rbtn" onClick="{{ backToPin }}">← Back</button>
+          <button class="btn btn-secondary rbtn" onClick="{{ nextFromPhoto }}">Continue</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ stepNote }}" hint-placeholder-val="{{ false }}">
+      <div class="rsplit" style="display:grid; grid-template-columns:1fr 340px; gap:24px; align-items:start; max-width:1000px">
+        <div>
+          <h2 style="font-size:34px; margin:0 0 4px">Describe it</h2>
+          <p style="color:color-mix(in srgb, var(--color-text) 70%, transparent); margin-bottom:18px">Short and factual works best. What is it, how long has it been there, is anyone at risk?</p>
+          <div class="field">
+            <label>Note</label>
+            <textarea class="input" value="{{ note }}" onChange="{{ setNote }}" maxLength="{{ noteLimit }}" placeholder="e.g. The streetlight along Gen. Maxilom Ave. near Fuente Osmeña has been out for two weeks. The crossing is dark after 7pm." style="min-height:140px; font-size:15px"></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+            <span>Plain language. No personal details of other residents.</span>
+            <span style="font-family:var(--font-heading); letter-spacing:0.06em">{{ noteCount }}</span>
+          </div>
+
+          <label class="radio" style="margin-top:22px; align-items:flex-start; gap:10px">
+            <input type="checkbox" checked="{{ anon }}" onChange="{{ toggleAnon }}">
+            <span class="dot" style="border-radius:0; margin-top:2px"></span>
+            <span>
+              <span style="display:block; font-family:var(--font-heading); font-size:17px">File this report anonymously</span>
+              <span style="display:block; font-size:13px; color:color-mix(in srgb, var(--color-text) 60%, transparent)">Your name is hidden from the public map and from department staff. The city still counts it as verified.</span>
+            </span>
+          </label>
+
+          <div style="display:flex; gap:12px; margin-top:26px; align-items:center">
+            <button class="btn btn-ghost" onClick="{{ backToPhoto }}" style="flex:none">← Back</button>
+            <span style="flex:1"></span>
+            <button class="btn btn-primary blueprint" onClick="{{ submitReport }}" disabled="{{ submitDisabled }}" style="height:50px; font-size:16px; padding:0 30px; flex:1; max-width:260px; justify-content:center">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              Report
+            </button>
+          </div>
+        </div>
+
+        <div class="blueprint" style="padding:18px">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:12px">Summary</div>
+          <div style="display:grid; gap:10px; font-size:14px">
+            <div style="display:flex; justify-content:space-between; gap:12px"><span style="opacity:0.6">Category</span><span style="text-align:right">{{ draftCatName }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:12px"><span style="opacity:0.6">Routed to</span><span style="text-align:right">{{ draftOffice }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:12px"><span style="opacity:0.6">Location</span><span style="text-align:right">{{ draftLandmark }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:12px"><span style="opacity:0.6">Coordinates</span><span style="text-align:right; font-family:var(--font-heading)">{{ draftCoords }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:12px"><span style="opacity:0.6">Photo</span><span style="text-align:right">{{ photoStatus }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:12px"><span style="opacity:0.6">Filed by</span><span style="text-align:right">{{ filedBy }}</span></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ stepDone }}" hint-placeholder-val="{{ false }}">
+      <div class="blueprint" style="max-width:620px; margin:40px auto; padding:34px; text-align:center">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="font-family:var(--font-heading); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; color:var(--color-accent-700)">Report received</div>
+        <div style="font-family:var(--font-heading); font-size:52px; letter-spacing:0.04em; margin:10px 0 4px">{{ lastRef }}</div>
+        <p style="color:color-mix(in srgb, var(--color-text) 72%, transparent); max-width:44ch; margin:0 auto 22px">Forwarded to <strong>{{ lastOffice }}</strong> and copied to the Office of the Mayor, Cebu City Hall. You'll be notified when the status changes.</p>
+        <div class="rrow" style="display:flex; gap:12px; justify-content:center">
+          <button class="btn btn-secondary rbtn" onClick="{{ goMap }}">See it on the map</button>
+          <button class="btn btn-primary blueprint" onClick="{{ startReport }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>File another</button>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <!-- ══ PUBLIC MAP ══ -->
+  <sc-if value="{{ isMap }}" hint-placeholder-val="{{ false }}">
+  <main class="rpad" style="max-width:1400px; margin:0 auto; padding:24px">
+    <div class="rhead" style="display:flex; align-items:baseline; gap:16px; margin-bottom:16px">
+      <h2 style="font-size:clamp(24px, 6vw, 32px); margin:0">Cebu City live reports map</h2>
+      <span style="flex:1; height:1px; background:var(--color-divider)"></span>
+      <button class="btn btn-primary blueprint" onClick="{{ startReport }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>File a report</button>
+    </div>
+
+    <div class="chiprow scrollx" style="display:flex; gap:8px; margin-bottom:16px; padding-bottom:4px">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
+        <button class="btn" onClick="{{ f.onPick }}" style="{{ f.style }}">{{ f.label }}</button>
+      </sc-for>
+    </div>
+
+    <div class="rsplit" style="display:grid; grid-template-columns:1fr 420px; gap:20px; align-items:start">
+      <div class="blueprint rmap" style="position:relative; aspect-ratio:16/11; border:1px solid var(--color-divider); background:var(--color-surface)">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div id="livemap" style="position:absolute; inset:0"></div>
+        <div style="position:absolute; left:12px; bottom:12px; z-index:500; display:flex; gap:14px; padding:8px 12px; background:var(--color-bg); border:1px solid var(--color-divider); font-size:11px; letter-spacing:0.08em; text-transform:uppercase">
+          <span style="display:flex; align-items:center; gap:6px"><span style="width:10px; height:10px; border:1px solid var(--color-divider); background:var(--color-bg)"></span>Open</span>
+          <span style="display:flex; align-items:center; gap:6px"><span style="width:10px; height:10px; background:var(--color-accent-300)"></span>In progress</span>
+          <span style="display:flex; align-items:center; gap:6px"><span style="width:10px; height:10px; background:var(--color-accent-900)"></span>Resolved</span>
+        </div>
+      </div>
+
+      <div class="rlist" style="display:grid; gap:12px; max-height:820px; overflow:auto; padding-right:4px">
+        <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ listCount }}</div>
+        <sc-for list="{{ visibleReports }}" as="r" hint-placeholder-count="6">
+          <button class="blueprint hoverline" onClick="{{ r.onOpen }}" style="text-align:left; background:transparent; border:1px solid var(--color-divider); padding:14px; cursor:pointer; font-family:var(--font-body); color:inherit; display:grid; gap:8px">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            <div style="display:flex; align-items:center; gap:8px">
+              <span style="font-family:var(--font-heading); font-size:12px; letter-spacing:0.08em; color:var(--color-accent-700); border:1px solid var(--color-accent-300); padding:1px 5px">{{ r.code }}</span>
+              <span style="font-family:var(--font-heading); font-size:17px">{{ r.catName }}</span>
+              <span style="flex:1"></span>
+              <span class="tag" style="{{ r.statusStyle }}">{{ r.status }}</span>
+            </div>
+            <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 75%, transparent)">{{ r.note }}</div>
+            <div style="display:flex; gap:14px; font-size:11px; color:color-mix(in srgb, var(--color-text) 50%, transparent); letter-spacing:0.04em">
+              <span>{{ r.ref }}</span><span>{{ r.landmark }}</span><span>{{ r.ago }}</span><span style="margin-left:auto">▲ {{ r.votes }} confirmed</span>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ══ REPORT DETAIL ══ -->
+  <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+  <main class="rpad" style="max-width:1080px; margin:0 auto; padding:24px 24px 72px">
+    <button class="btn btn-ghost" onClick="{{ goMap }}" style="padding:0; margin-bottom:16px">← Back to map</button>
+    <div class="rsplit" style="display:grid; grid-template-columns:1.25fr 1fr; gap:26px; align-items:start">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px">
+          <span style="font-family:var(--font-heading); font-size:13px; letter-spacing:0.08em; color:var(--color-accent-700); border:1px solid var(--color-accent-300); padding:2px 6px">{{ dCode }}</span>
+          <span class="tag" style="{{ dStatusStyle }}">{{ dStatus }}</span>
+          <span style="font-size:12px; color:color-mix(in srgb, var(--color-text) 50%, transparent); letter-spacing:0.06em">{{ dRef }}</span>
+        </div>
+        <h2 style="font-size:clamp(26px, 7vw, 36px); margin:0 0 6px">{{ dCatName }}</h2>
+        <div style="font-size:14px; color:color-mix(in srgb, var(--color-text) 60%, transparent); margin-bottom:18px">{{ dLandmark }} · {{ dCoords }} · filed {{ dAgo }} by {{ dAuthor }}</div>
+        <div class="blueprint duotone" style="aspect-ratio:16/9; background:var(--color-surface); display:grid; place-items:center; overflow:hidden">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <sc-if value="{{ dHasPhoto }}" hint-placeholder-val="{{ false }}">
+            <div role="img" aria-label="Report photo" style="{{ dPhotoStyle }}"></div>
+          </sc-if>
+          <sc-if value="{{ dNoPhoto }}" hint-placeholder-val="{{ true }}">
+            <div style="font-family:var(--font-heading); font-size:17px; letter-spacing:0.1em; color:color-mix(in srgb, var(--color-text) 40%, transparent)">PHOTO ON FILE — NOT PUBLISHED</div>
+          </sc-if>
+        </div>
+        <p style="font-size:16px; margin:18px 0 0">{{ dNote }}</p>
+
+        <div style="margin-top:26px; padding-top:18px; border-top:1px solid var(--color-divider)">
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:14px">Comments · {{ dCommentCount }}</div>
+          <div style="display:grid; gap:14px">
+            <sc-for list="{{ dComments }}" as="c" hint-placeholder-count="2">
+              <div style="display:grid; gap:4px; padding-left:12px; border-left:2px solid var(--color-accent-200)">
+                <div style="display:flex; gap:10px; align-items:baseline">
+                  <span style="font-family:var(--font-heading); font-size:16px">{{ c.author }}</span>
+                  <span class="tag tag-neutral" style="{{ c.badgeStyle }}">{{ c.badge }}</span>
+                  <span style="font-size:11px; color:color-mix(in srgb, var(--color-text) 45%, transparent)">{{ c.ago }}</span>
+                </div>
+                <div style="font-size:14px">{{ c.text }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:18px">
+            <input class="input" value="{{ commentText }}" onChange="{{ setComment }}" placeholder="Add what you know about this — was it fixed? Is it worse?" style="height:46px; min-width:0">
+            <button class="btn btn-secondary" onClick="{{ postComment }}" style="height:46px; white-space:nowrap; flex:none">Post</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nosticky" style="display:grid; gap:16px; position:sticky; top:80px">
+        <div class="blueprint" style="padding:18px">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:12px">Community verification</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px">
+            <div style="border:1px solid var(--color-divider); padding:10px">
+              <div style="font-family:var(--font-heading); font-size:30px; line-height:1">{{ dVotes }}</div>
+              <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Still there</div>
+            </div>
+            <div style="border:1px solid var(--color-divider); padding:10px">
+              <div style="font-family:var(--font-heading); font-size:30px; line-height:1">{{ dSolvedVotes }}</div>
+              <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Looks solved</div>
+            </div>
+          </div>
+          <div style="display:grid; gap:8px">
+            <button class="btn btn-primary blueprint" onClick="{{ voteUp }}" style="min-height:46px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Confirm · I've seen this</button>
+            <button class="btn btn-secondary" onClick="{{ voteSolved }}" style="min-height:46px">Mark as looks solved</button>
+          </div>
+          <p style="font-size:11px; margin:12px 0 0; color:color-mix(in srgb, var(--color-text) 50%, transparent)">Reports with 5 or more confirmations are escalated to the department head automatically.</p>
+        </div>
+
+        <div class="blueprint" style="padding:18px">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:12px">Handling</div>
+          <div style="display:grid; gap:9px; font-size:14px">
+            <div style="display:flex; justify-content:space-between; gap:10px"><span style="opacity:0.6">Office</span><span style="text-align:right">{{ dOffice }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:10px"><span style="opacity:0.6">Received</span><span style="text-align:right">{{ dDate }}</span></div>
+            <div style="display:flex; justify-content:space-between; gap:10px"><span style="opacity:0.6">Status</span><span style="text-align:right">{{ dStatus }}</span></div>
+          </div>
+          <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--color-divider)">
+              <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-accent-700); margin-bottom:10px">Staff actions</div>
+              <div style="display:grid; gap:8px">
+                <button class="btn btn-secondary" onClick="{{ setInProgress }}">Mark in progress</button>
+                <button class="btn btn-secondary" onClick="{{ setResolved }}">Mark resolved</button>
+                <button class="btn btn-ghost" onClick="{{ askDeleteCurrent }}" style="justify-content:flex-start">Delete report</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ══ ADMIN DESK ══ -->
+  <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+  <main class="rpad" style="max-width:1400px; margin:0 auto; padding:24px 24px 72px">
+    <div class="rhead" style="display:flex; align-items:baseline; gap:16px; margin-bottom:6px">
+      <h2 style="font-size:clamp(24px, 6vw, 32px); margin:0">{{ deskTitle }}</h2>
+      <span style="flex:1; height:1px; background:var(--color-divider)"></span>
+      <button class="btn btn-secondary" onClick="{{ goSummary }}">Weekly summary</button>
+    </div>
+    <p style="color:color-mix(in srgb, var(--color-text) 65%, transparent); margin-bottom:22px">{{ deskSubtitle }}</p>
+
+    <div class="rstats" style="display:grid; grid-template-columns:repeat(4, 1fr); border:1px solid var(--color-divider); margin-bottom:24px">
+      <sc-for list="{{ deskStats }}" as="s" hint-placeholder-count="4">
+        <div style="{{ s.style }}">
+          <div style="font-family:var(--font-heading); font-size:40px; line-height:1">{{ s.value }}</div>
+          <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ s.label }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="rsplit" style="display:grid; grid-template-columns:1fr 360px; gap:24px; align-items:start">
+      <div class="blueprint" style="padding:18px">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:12px">Queue</div>
+        <div class="scrollx"><table class="table" style="min-width:640px">
+          <thead><tr><th>Ref</th><th>Category</th><th>Location</th><th>Filed</th><th>Confirms</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ deskRows }}" as="r" hint-placeholder-count="6">
+              <tr>
+                <td style="font-family:var(--font-heading); letter-spacing:0.04em"><a href="#" onClick="{{ r.onOpen }}" style="color:var(--color-accent-700); text-decoration:none">{{ r.ref }}</a></td>
+                <td>{{ r.catName }}</td>
+                <td style="font-size:13px; opacity:0.8">{{ r.landmark }}</td>
+                <td style="font-size:13px; opacity:0.8">{{ r.ago }}</td>
+                <td>{{ r.votes }}</td>
+                <td><span class="tag" style="{{ r.statusStyle }}">{{ r.status }}</span></td>
+                <td style="text-align:right; white-space:nowrap">
+                  <button class="btn btn-ghost" onClick="{{ r.onAdvance }}" style="font-size:12px">{{ r.advanceLabel }}</button>
+                  <sc-if value="{{ canDelete }}" hint-placeholder-val="{{ false }}">
+                    <button class="btn btn-ghost" onClick="{{ r.onDelete }}" style="font-size:12px; color:var(--color-neutral-700)">Delete</button>
+                  </sc-if>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="blueprint" style="padding:18px">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px">
+          <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">Notifications</div>
+          <span style="flex:1"></span>
+          <button class="btn btn-ghost" onClick="{{ markAllSeen }}" style="font-size:12px">Mark all read</button>
+        </div>
+        <div class="rlist" style="display:grid; gap:12px; max-height:520px; overflow:auto">
+          <sc-for list="{{ notifications }}" as="n" hint-placeholder-count="4">
+            <button onClick="{{ n.onOpen }}" style="{{ n.style }}">
+              <div style="display:flex; gap:8px; align-items:center; margin-bottom:4px">
+                <span style="{{ n.dotStyle }}"></span>
+                <span style="font-family:var(--font-heading); font-size:16px">{{ n.title }}</span>
+                <span style="flex:1"></span>
+                <span style="font-size:11px; opacity:0.5">{{ n.ago }}</span>
+              </div>
+              <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 70%, transparent)">{{ n.body }}</div>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ══ WEEKLY SUMMARY ══ -->
+  <sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
+  <main class="rpad" style="max-width:1240px; margin:0 auto; padding:24px 24px 72px">
+    <div class="rhead" style="display:flex; align-items:baseline; gap:16px; margin-bottom:4px">
+      <h2 style="font-size:clamp(24px, 6vw, 32px); margin:0">Weekly summary</h2>
+      <span style="flex:1; height:1px; background:var(--color-divider)"></span>
+      <span style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ weekLabel }}</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:24px; color:color-mix(in srgb, var(--color-text) 65%, transparent)">
+      <span style="border:1px solid var(--color-accent); color:var(--color-accent-700); font-family:var(--font-heading); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; padding:2px 8px">Restricted</span>
+      <span>{{ summaryScopeNote }}</span>
+    </div>
+
+    <div class="rstats" style="display:grid; grid-template-columns:repeat(4, 1fr); border:1px solid var(--color-divider); margin-bottom:24px">
+      <sc-for list="{{ weekStats }}" as="s" hint-placeholder-count="4">
+        <div style="{{ s.style }}">
+          <div style="font-family:var(--font-heading); font-size:44px; line-height:1">{{ s.value }}</div>
+          <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ s.label }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="rgrid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px">
+      <div class="blueprint" style="padding:20px">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:6px">Fig. 2 — Share by category</div>
+        <div class="rpie" style="display:flex; gap:20px; align-items:center">
+          <svg viewBox="0 0 200 200" style="width:210px; height:210px; flex:none">
+            <sc-for list="{{ pie }}" as="p" hint-placeholder-count="6">
+              <path d="{{ p.d }}" fill="{{ p.fill }}" stroke="var(--color-bg)" stroke-width="1"></path>
+            </sc-for>
+            <circle cx="100" cy="100" r="46" fill="var(--color-bg)"></circle>
+            <text x="100" y="96" text-anchor="middle" font-family="Barlow Condensed" font-size="30" fill="var(--color-text)">{{ sumTotal }}</text>
+            <text x="100" y="114" text-anchor="middle" font-family="Barlow Condensed" font-size="11" letter-spacing="1.4" fill="var(--color-neutral-600)">REPORTS</text>
+          </svg>
+          <div style="display:grid; gap:5px; flex:1">
+            <sc-for list="{{ pie }}" as="p" hint-placeholder-count="6">
+              <div style="display:flex; align-items:center; gap:8px; font-size:13px">
+                <span style="{{ p.swatch }}"></span>
+                <span style="flex:1">{{ p.name }}</span>
+                <span style="font-family:var(--font-heading); letter-spacing:0.04em">{{ p.pct }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div class="blueprint" style="padding:20px">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:14px">Fig. 3 — Resolved vs. outstanding, by category</div>
+        <div style="display:grid; gap:10px">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6">
+            <div class="rbars" style="display:grid; grid-template-columns:120px 1fr 46px; gap:10px; align-items:center; font-size:13px">
+              <span style="text-align:right; opacity:0.75">{{ b.name }}</span>
+              <span style="display:flex; height:18px; background:color-mix(in srgb, var(--color-text) 6%, transparent)">
+                <span style="{{ b.solvedStyle }}"></span>
+                <span style="{{ b.openStyle }}"></span>
+              </span>
+              <span style="font-family:var(--font-heading); letter-spacing:0.04em">{{ b.total }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex; gap:16px; margin-top:16px; padding-top:12px; border-top:1px solid var(--color-divider); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+          <span style="display:flex; align-items:center; gap:6px"><span style="width:12px; height:10px; background:var(--color-accent-900)"></span>Resolved</span>
+          <span style="display:flex; align-items:center; gap:6px"><span style="width:12px; height:10px; background:var(--color-accent-300)"></span>Outstanding</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="blueprint" style="padding:20px">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:14px">Fig. 4 — Reports filed per day</div>
+      <div style="display:flex; align-items:flex-end; gap:clamp(6px,2vw,14px); height:180px; padding-bottom:26px; position:relative">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; position:relative">
+            <span style="font-family:var(--font-heading); font-size:14px; margin-bottom:4px">{{ d.n }}</span>
+            <span style="{{ d.style }}"></span>
+            <span style="position:absolute; bottom:-24px; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:color-mix(in srgb, var(--color-text) 55%, transparent)">{{ d.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ══ DELETE DIALOG ══ -->
+  <sc-if value="{{ showDelete }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" style="z-index:80">
+      <div class="dialog blueprint" style="background:var(--color-bg)">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="dialog-title">Delete this report?</div>
+        <div class="dialog-body">{{ deleteRef }} will be removed from the public map. The record is retained in the city archive with your name against the deletion.</div>
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" onClick="{{ cancelDelete }}">Keep it</button>
+          <button class="btn btn-primary blueprint" onClick="{{ confirmDelete }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Delete</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ══ TOAST ══ -->
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div class="blueprint" style="position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:90; background:var(--color-accent-900); color:var(--color-bg); padding:12px 20px; font-family:var(--font-heading); font-size:16px; letter-spacing:0.04em; box-shadow:var(--shadow-lg)">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      {{ toast }}
+    </div>
+  </sc-if>
+
+  <div class="tabbar" style="height:calc(60px + env(safe-area-inset-bottom))"></div>
+
+  <nav class="tabbar" style="position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--color-bg); border-top:1px solid var(--color-divider); box-shadow:0 -2px 14px rgba(0,0,0,0.08); padding-bottom:env(safe-area-inset-bottom)">
+    <button class="tab {{ tabHome }}" onClick="{{ goHome }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
+      Home
+    </button>
+    <button class="tab {{ tabMap }}" onClick="{{ goMap }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3 3 5.5v15L9 18l6 3 6-2.5v-15L15 6 9 3Z"></path><path d="M9 3v15M15 6v15"></path></svg>
+      Map
+    </button>
+    <button class="tab cta" onClick="{{ startReport }}" style="background:var(--color-accent); margin:6px 4px; min-width:76px; flex:0 0 auto; padding:0 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"></path><path d="M12 7v6M9 10h6"></path></svg>
+      Report
+    </button>
+    <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+      <button class="tab {{ tabDesk }}" onClick="{{ goAdmin }}" style="position:relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16"></rect><path d="M3 9h18M8 4v16"></path></svg>
+        Desk
+        <sc-if value="{{ hasUnseen }}" hint-placeholder-val="{{ true }}">
+          <span style="position:absolute; top:8px; right:calc(50% - 22px); min-width:16px; height:16px; display:grid; place-items:center; padding:0 3px; background:var(--color-accent); color:var(--color-bg); font-size:10px">{{ unseenCount }}</span>
+        </sc-if>
+      </button>
+      <button class="tab {{ tabSummary }}" onClick="{{ goSummary }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
+        Summary
+      </button>
+    </sc-if>
+    <sc-if value="{{ isCitizen }}" hint-placeholder-val="{{ true }}">
+      <button class="tab {{ tabAccount }}" onClick="{{ goAccountTab }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg>
+        {{ accountTabLabel }}
+      </button>
+    </sc-if>
+  </nav>
+
+  <footer class="mobhide" style="border-top:1px solid var(--color-divider); margin-top:0">
+    <div class="rpad rrow" style="max-width:1240px; margin:0 auto; padding:24px; display:flex; gap:14px; align-items:center; font-size:12px; color:color-mix(in srgb, var(--color-text) 55%, transparent)">
+      <span>{{ cityName }} · Citizen Report Portal</span>
+      <span style="flex:1"></span>
+      <span>Emergencies: call {{ hotline }} — do not use this portal</span>
+      <span>Data Privacy Act (RA 10173) compliant</span>
+    </div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;cityName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;City of Cebu&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;hotline&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;911&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;noteLimit&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:250,&quot;min&quot;:100,&quot;max&quot;:500,&quot;step&quot;:50,&quot;tsType&quot;:&quot;number&quot;},&quot;centerLat&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:10.3157,&quot;min&quot;:-90,&quot;max&quot;:90,&quot;step&quot;:0.0001,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Map&quot;},&quot;centerLng&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:123.8854,&quot;min&quot;:-180,&quot;max&quot;:180,&quot;step&quot;:0.0001,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Map&quot;}}">
+const CATS = [
+  { id:'garbage', code:'GRB', name:'Garbage / Waste', office:'DPS', dept:'sanitation' },
+  { id:'pothole', code:'PTH', name:'Pothole', office:'DEPW', dept:'engineering' },
+  { id:'streetlight', code:'LGT', name:'Broken Streetlight', office:'DGS', dept:'electrical' },
+  { id:'flooding', code:'FLD', name:'Flooding', office:'Disaster Risk Reduction Management Office', dept:'drrmo' },
+  { id:'hazard', code:'HZD', name:'Road Hazard', office:'DEPW', dept:'engineering' },
+  { id:'parking', code:'PRK', name:'Illegal Parking', office:'Traffic Management Office', dept:'traffic' },
+  { id:'construction', code:'CON', name:'Illegal Construction', office:'Office of the Building Official', dept:'building' },
+  { id:'sidewalk', code:'SDW', name:'Broken Sidewalk', office:'DEPW', dept:'engineering' },
+  { id:'tree', code:'TRE', name:'Fallen Tree', office:'Disaster Risk Reduction Management Office', dept:'drrmo' },
+  { id:'water', code:'WTR', name:'Water Problem', office:'Office of the Mayor', dept:'waterworks' },
+  { id:'facility', code:'FAC', name:'Public Facility', office:'Office of the Mayor', dept:'gso' }
+];
+
+const AREAS = [
+  ['Fuente Osmeña, Brgy. Capitol Site', 10.3103, 123.8918],
+  ['Colon Street, Brgy. Santo Niño', 10.2945, 123.9014],
+  ['Carbon Market, Brgy. Ermita', 10.2925, 123.8975],
+  ['Cebu Business Park, Brgy. Luz', 10.3181, 123.9053],
+  ['Cebu IT Park, Brgy. Apas', 10.3300, 123.9058],
+  ['Gen. Maxilom Ave., Brgy. Kamputhaw', 10.3130, 123.8990],
+  ['North Reclamation Area, Brgy. Mabolo', 10.3116, 123.9180],
+  ['Guadalupe', 10.3170, 123.8760],
+  ['Lahug', 10.3320, 123.8940],
+  ['Banilad', 10.3400, 123.9080],
+  ['Talamban', 10.3690, 123.9130],
+  ['Labangon', 10.3010, 123.8790],
+  ['Punta Princesa', 10.3050, 123.8680],
+  ['Basak San Nicolas', 10.2870, 123.8730],
+  ['Pasil', 10.2870, 123.8900],
+  ['Plaza Independencia, Brgy. San Roque', 10.2930, 123.9070],
+  ['Cebu South Bus Terminal, Brgy. Duljo', 10.2938, 123.8890],
+  ['Busay', 10.3660, 123.8700],
+  ['Mambaling', 10.2925, 123.8720],
+  ['Brgy. Duljo Fatima', 10.2938, 123.8908],
+  ['B. Rodriguez St., Brgy. Sambag II', 10.3062, 123.8858],
+  ['Brgy. Kalubihan', 10.2960, 123.9000],
+  ['Brgy. Tejero', 10.3035, 123.8955],
+  ['Brgy. Hipodromo', 10.3110, 123.9075],
+  ['Brgy. Sawang Calero', 10.2880, 123.8850],
+  ['Brgy. Inayawan', 10.2760, 123.8600],
+  ['Brgy. Bulacao', 10.2700, 123.8560],
+  ['Brgy. Kasambagan', 10.3245, 123.9080],
+  ['Brgy. Pardo', 10.2830, 123.8630],
+  ['Tisa', 10.3080, 123.8620]
+];
+
+const SEED = [
+  { id:1, cat:'streetlight', lat:10.3128, lng:123.8992, area:'Gen. Maxilom Ave., Brgy. Kamputhaw', note:'Three streetlights along Mango Avenue near the Fuente end have been out for two weeks. The whole stretch is dark after 7pm and students walk there.', status:'in_progress', votes:12, solvedVotes:0, hours:6, anon:false, author:'M. Abellana', photo:null, comments:[{author:'R. Cruz', badge:'Resident', text:'Same here, I nearly hit a habal-habal last night.', ago:'4h ago'},{author:'DGS', badge:'City staff', text:'Crew scheduled Thursday morning. Ballast replacement.', ago:'2h ago'}] },
+  { id:2, cat:'garbage', lat:10.2927, lng:123.8969, area:'Carbon Market, Brgy. Ermita', note:'Uncollected garbage piling up at the back of Carbon Market. Three days now and the smell is reaching the houses on the next street.', status:'open', votes:8, solvedVotes:1, hours:20, anon:true, author:'Anonymous', photo:null, comments:[{author:'Anonymous', badge:'Resident', text:'Collection truck skipped our street again.', ago:'9h ago'}] },
+  { id:3, cat:'pothole', lat:10.3062, lng:123.8858, area:'B. Rodriguez St., Brgy. Sambag II', note:'Deep pothole on B. Rodriguez just before the hospital gate. Two motorcycles have gone down here this month.', status:'open', votes:21, solvedVotes:0, hours:30, anon:false, author:'J. Sanchez', photo:null, comments:[{author:'A. Reyes', badge:'Resident', text:'It gets worse every time it rains.', ago:'1d ago'}] },
+  { id:4, cat:'parking', lat:10.3186, lng:123.9046, area:'Cebu Business Park, Brgy. Luz', note:'Delivery vans parked on the yellow box in front of the school gate every morning between 7 and 8.', status:'resolved', votes:5, solvedVotes:7, hours:52, anon:false, author:'L. Dela Cerna', photo:null, comments:[{author:'Traffic Management Office', badge:'City staff', text:'Enforcers assigned to the gate 6:45-8:15 daily. Two citations issued.', ago:'1d ago'}] },
+  { id:5, cat:'flooding', lat:10.2938, lng:123.8908, area:'Brgy. Duljo Fatima', note:'Street floods knee-deep after twenty minutes of rain. The drainage inlet at the corner is completely blocked with plastic.', status:'in_progress', votes:17, solvedVotes:0, hours:44, anon:false, author:'P. Bacus', photo:null, comments:[] },
+  { id:6, cat:'water', lat:10.3175, lng:123.8757, area:'Guadalupe', note:'No water supply on the whole block since Sunday evening. Neighbours are queueing at the barangay hall for containers.', status:'open', votes:9, solvedVotes:0, hours:14, anon:true, author:'Anonymous', photo:null, comments:[] },
+  { id:7, cat:'tree', lat:10.3325, lng:123.8935, area:'Lahug', note:'Large acacia branch came down across the sidewalk after the storm. Pedestrians are walking on the road to get around it.', status:'resolved', votes:6, solvedVotes:9, hours:70, anon:false, author:'C. Aquino', photo:null, comments:[] },
+  { id:8, cat:'sidewalk', lat:10.2951, lng:123.9008, area:'Colon Street, Brgy. Santo Niño', note:'Sidewalk slab collapsed along Colon near the cinema, about half a metre drop. Marked only with a plastic chair.', status:'open', votes:4, solvedVotes:0, hours:26, anon:false, author:'E. Ramos', photo:null, comments:[] },
+  { id:9, cat:'construction', lat:10.3404, lng:123.9072, area:'Banilad', note:'Three-storey extension going up with no permit posted on site. It has closed the shared alley completely.', status:'open', votes:3, solvedVotes:0, hours:60, anon:true, author:'Anonymous', photo:null, comments:[] },
+  { id:10, cat:'hazard', lat:10.2941, lng:123.8884, area:'Cebu South Bus Terminal, Brgy. Duljo', note:'Open manhole with no cover on the corner by the South Bus Terminal. Someone put a tree branch in it as a warning.', status:'in_progress', votes:14, solvedVotes:0, hours:12, anon:false, author:'D. Mercado', photo:null, comments:[] },
+  { id:11, cat:'facility', lat:10.2934, lng:123.9066, area:'Plaza Independencia, Brgy. San Roque', note:'Public restroom at Plaza Independencia has no running water and two of the doors are off their hinges.', status:'open', votes:2, solvedVotes:0, hours:80, anon:false, author:'S. Gomez', photo:null, comments:[] },
+  { id:12, cat:'garbage', lat:10.3053, lng:123.8673, area:'Punta Princesa', note:'Someone is dumping construction debris in the empty lot along the barangay road at night.', status:'open', votes:7, solvedVotes:0, hours:36, anon:true, author:'Anonymous', photo:null, comments:[] },
+  { id:13, cat:'pothole', lat:10.3684, lng:123.9121, area:'Talamban', note:'Cluster of potholes along the Talamban road near the school. The whole stretch needs re-blocking.', status:'resolved', votes:11, solvedVotes:8, hours:90, anon:false, author:'N. Tan', photo:null, comments:[] },
+  { id:14, cat:'streetlight', lat:10.3112, lng:123.9174, area:'North Reclamation Area, Brgy. Mabolo', note:'Two lamps out along the SM approach road, right where the jeepneys queue.', status:'open', votes:5, solvedVotes:0, hours:50, anon:false, author:'V. Lopez', photo:null, comments:[] },
+  { id:15, cat:'flooding', lat:10.3014, lng:123.8784, area:'Labangon', note:'Creek overflows into the street every heavy rain. Two houses were knee-deep last Saturday.', status:'open', votes:19, solvedVotes:0, hours:8, anon:false, author:'K. Abellana', photo:null, comments:[] },
+  { id:16, cat:'hazard', lat:10.3296, lng:123.9051, area:'Cebu IT Park, Brgy. Apas', note:'Steel plate covering roadworks has shifted and lifts every time a truck passes.', status:'open', votes:6, solvedVotes:0, hours:18, anon:false, author:'F. Yap', photo:null, comments:[] }
+];
+
+const DEPT_LABEL = {
+  mayor:'City Mayor', traffic:'Traffic Management Office',
+  sanitation:'DPS', engineering:'DEPW',
+  electrical:'DGS', drrmo:'Disaster Risk Reduction Management Office',
+  building:'Office of the Building Official', waterworks:'Office of the Mayor',
+  gso:'Office of the Mayor'
+};
+
+const STAFF = [
+  { dept:'mayor', person:'Hon. Nestor D. Archival', scope:'All departments' },
+  { dept:'traffic', scope:'Illegal parking' },
+  { dept:'engineering', scope:'Potholes · Sidewalks · Hazards' },
+  { dept:'sanitation', scope:'Garbage & waste' },
+  { dept:'electrical', scope:'Streetlights' },
+  { dept:'drrmo', scope:'Flooding · Fallen trees' },
+  { dept:'building', scope:'Illegal construction' }
+];
+
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+const STATUS_LABEL = { open:'Open', in_progress:'In progress', resolved:'Resolved' };
+
+class Component extends DCLogic {
+  state = {
+    screen: 'landing', dark: false, user: null, reports: SEED, nextId: 100, step: 1,
+    draft: { cat:null, lat:null, lng:null, photo:null, photoName:'', note:'', anon:false },
+    openId: null, filter: 'all', commentText: '', toast: null, deleteId: null,
+    seen: SEED.map(r => r.id), lastRef: '', lastOffice: ''
+  };
+
+  cat(id) { return CATS.find(c => c.id === id) || CATS[0]; }
+
+  center() { return { lat: this.props.centerLat ?? 10.3157, lng: this.props.centerLng ?? 123.8854 }; }
+  nearest(lat, lng) {
+    let best = AREAS[0], bd = Infinity;
+    AREAS.forEach(a => {
+      const d = (a[1] - lat) * (a[1] - lat) + (a[2] - lng) * (a[2] - lng);
+      if (d < bd) { bd = d; best = a; }
+    });
+    return best[0];
+  }
+
+  componentDidMount() { this._boot(); document.documentElement.classList.toggle('dark', !!this.state.dark); }
+  componentDidUpdate() { this.syncMaps(); }
+  componentWillUnmount() {
+    Object.keys(this._maps || {}).forEach(k => { try { this._maps[k].remove(); } catch (e) {} });
+    this._maps = {};
+  }
+  _boot() {
+    if (window.L) { this.syncMaps(); return; }
+    this._bootT = setTimeout(() => this._boot(), 150);
+  }
+
+  tileUrl() {
+    return this.state.dark
+      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+      : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  }
+
+  syncMaps() {
+    const L = window.L;
+    if (!L) { this._boot(); return; }
+    this._maps = this._maps || {};
+    const c = this.center();
+    const defs = [
+      { id: 'heromap', zoom: 12, interactive: false },
+      { id: 'pinmap', zoom: 14, interactive: true, pick: true },
+      { id: 'livemap', zoom: 13, interactive: true }
+    ];
+    defs.forEach(def => {
+      const el = document.getElementById(def.id);
+      let m = this._maps[def.id];
+      if (!el) { if (m) { try { m.remove(); } catch (e) {} delete this._maps[def.id]; } return; }
+      if (m && m.getContainer() !== el) { try { m.remove(); } catch (e) {} m = null; }
+      if (!m) {
+        const on = def.interactive;
+        m = L.map(el, {
+          center: [c.lat, c.lng], zoom: def.zoom, zoomControl: on, dragging: on,
+          scrollWheelZoom: on, doubleClickZoom: on, touchZoom: on, keyboard: on,
+          boxZoom: false, attributionControl: true
+        });
+        m.__tiles = L.tileLayer(this.tileUrl(), {
+          maxZoom: 20, subdomains: 'abcd',
+          attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+        }).addTo(m);
+        m.__layer = L.layerGroup().addTo(m);
+        if (def.pick) m.on('click', (e) => {
+          this.setState({ draft: { ...this.state.draft, lat: e.latlng.lat, lng: e.latlng.lng } });
+        });
+        this._maps[def.id] = m;
+        setTimeout(() => { try { m.invalidateSize(); } catch (e) {} }, 60);
+      }
+      try { m.invalidateSize({ animate: false }); } catch (e) {}
+      if (m.__tiles && m.__tiles._url !== this.tileUrl()) m.__tiles.setUrl(this.tileUrl());
+      this.drawPins(def, m);
+    });
+  }
+
+  drawPins(def, m) {
+    const L = window.L;
+    m.__layer.clearLayers();
+    if (def.id === 'pinmap') {
+      const d = this.state.draft;
+      if (d.lat != null) {
+        L.marker([d.lat, d.lng], {
+          icon: L.divIcon({ className: '', html: '<div class="draftpin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+          interactive: false
+        }).addTo(m.__layer);
+      }
+      return;
+    }
+    const rs = def.id === 'heromap' ? this.state.reports.slice(0, 8) : this.visible();
+    rs.forEach(r => {
+      const code = this.cat(r.cat).code;
+      const mk = L.marker([r.lat, r.lng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<span class="pinchip st-' + r.status + '">' + code + '</span>',
+          iconSize: [42, 22], iconAnchor: [21, 24]
+        }),
+        interactive: def.id !== 'heromap',
+        keyboard: false
+      });
+      if (def.id !== 'heromap') mk.on('click', () => this.setState({ screen: 'detail', openId: r.id, commentText: '' }));
+      mk.addTo(m.__layer);
+    });
+  }
+  limit() { return this.props.noteLimit ?? 250; }
+
+  coords(lat, lng) {
+    if (lat == null) return '—';
+    return lat.toFixed(5) + '° N, ' + lng.toFixed(5) + '° E';
+  }
+  ago(h) {
+    if (h < 1) return 'just now';
+    if (h < 24) return h + 'h ago';
+    const d = Math.round(h / 24);
+    return d === 1 ? 'yesterday' : d + 'd ago';
+  }
+  ref(r) { return 'CR-' + String(2600 + r.id).slice(0, 4) + '-' + this.cat(r.cat).code; }
+  statusStyle(s) {
+    if (s === 'resolved') return { background:'var(--color-accent-900)', color:'var(--color-bg)' };
+    if (s === 'in_progress') return { background:'var(--color-accent-200)', color:'var(--color-accent-800)' };
+    return { border:'1px solid var(--color-divider)', color:'color-mix(in srgb, var(--color-text) 65%, transparent)' };
+  }
+  pinFill(s) {
+    if (s === 'resolved') return { background:'var(--color-accent-900)', color:'var(--color-bg)', borderColor:'var(--color-accent-900)' };
+    if (s === 'in_progress') return { background:'var(--color-accent-300)', color:'var(--color-accent-900)' };
+    return { background:'var(--color-bg)', color:'var(--color-text)' };
+  }
+  flash(msg) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg });
+    this._t = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+  visible() {
+    const f = this.state.filter;
+    let rs = this.state.reports;
+    if (f === 'open') rs = rs.filter(r => r.status !== 'resolved');
+    else if (f === 'resolved') rs = rs.filter(r => r.status === 'resolved');
+    else if (f !== 'all') rs = rs.filter(r => r.cat === f);
+    return rs.slice().sort((a, b) => a.hours - b.hours);
+  }
+  myScope() {
+    const u = this.state.user;
+    if (!u || u.role === 'citizen') return [];
+    if (u.dept === 'mayor') return this.state.reports;
+    return this.state.reports.filter(r => this.cat(r.cat).dept === u.dept);
+  }
+  requireAuth(next) {
+    if (this.state.user) { next(); return; }
+    this.setState({ screen: 'auth', authStep: 'google', pendingNext: next });
+  }
+
+  renderVals() {
+    const S = this.state;
+    const u = S.user;
+    const cityName = this.props.cityName ?? 'City of Cebu';
+    const scope = this.myScope();
+    const openReport = (id) => this.setState({ screen: 'detail', openId: id, commentText: '' });
+
+    // ── landing / nav
+    const go = (s) => () => this.setState({ screen: s });
+    const startReport = () => this.requireAuth(() => this.setState({
+      screen: 'new', step: 1, draft: { cat:null, lat:null, lng:null, photo:null, photoName:'', note:'', anon:false }
+    }));
+
+    const total = S.reports.length;
+    const resolved = S.reports.filter(r => r.status === 'resolved').length;
+
+    const heroPins = [
+      { code:'PTH', l:'44%', t:'52%' }, { code:'GRB', l:'66%', t:'20%' },
+      { code:'LGT', l:'20%', t:'34%' }, { code:'FLD', l:'16%', t:'72%' },
+      { code:'PRK', l:'74%', t:'44%' }
+    ].map(p => ({ code:p.code, style:{ position:'absolute', left:p.l, top:p.t, transform:'translate(-50%,-50%)' } }));
+
+    const steps = [
+      { n:'01', title:'See it', body:'Spot something broken, blocked, flooded or dumped anywhere in Cebu City\'s 80 barangays.', note:'No account needed to look', border:true },
+      { n:'02', title:'Pin it', body:'Open the map, tap the exact spot, and take a photo. It uploads by itself.', note:'Accurate to about 5 metres', border:true },
+      { n:'03', title:'Report it', body:'Add a note of up to 250 characters and press Report. The right office is notified at once.', note:'Anonymous filing available', border:false }
+    ].map(s => ({ ...s, cellStyle: {
+      padding:'34px 28px',
+      borderRight: s.border ? '1px solid var(--color-divider)' : 'none'
+    }}));
+
+    const categories = CATS.map(c => ({
+      code:c.code, name:c.name, office:c.office,
+      onStart: () => this.requireAuth(() => this.setState({
+        screen:'new', step:2, draft:{ cat:c.id, lat:null, lng:null, photo:null, photoName:'', note:'', anon:false }
+      })),
+      onPick: () => this.setState({ step: 2, draft: { ...S.draft, cat: c.id } }),
+      pickStyle: {
+        textAlign:'left', cursor:'pointer', background: S.draft.cat === c.id ? 'var(--color-accent-100)' : 'var(--color-bg)',
+        border: '1px solid ' + (S.draft.cat === c.id ? 'var(--color-accent)' : 'var(--color-divider)'),
+        padding:'14px', display:'flex', gap:'12px', alignItems:'flex-start',
+        fontFamily:'var(--font-body)', color:'inherit'
+      }
+    }));
+
+    // ── wizard
+    const dcat = S.draft.cat ? this.cat(S.draft.cat) : null;
+    const wizardSteps = ['Category','Location','Photo','Details'].map((label, i) => ({
+      label: String(i + 1).padStart(2, '0') + ' ' + label,
+      style: {
+        fontFamily:'var(--font-heading)', fontSize:'13px', letterSpacing:'0.1em', textTransform:'uppercase',
+        padding:'4px 10px',
+        border:'1px solid ' + (S.step === i + 1 ? 'var(--color-accent)' : 'var(--color-divider)'),
+        background: S.step === i + 1 ? 'var(--color-accent)' : 'transparent',
+        color: S.step === i + 1 ? 'var(--color-bg)' : 'color-mix(in srgb, var(--color-text) 55%, transparent)'
+      }
+    }));
+
+    const onMapClick = (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = Math.round(((e.clientX - r.left) / r.width) * 1000) / 10;
+      const y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10;
+      this.setState({ draft: { ...S.draft, x, y } });
+    };
+    const onPhotoPick = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        this.setState({ draft: { ...this.state.draft, photo: rd.result, photoName: f.name } });
+        this.flash('Photo uploaded to city records');
+      };
+      rd.readAsDataURL(f);
+    };
+
+    const submitReport = () => {
+      const d = S.draft;
+      const id = S.nextId;
+      const rec = { id, cat:d.cat, lat:d.lat, lng:d.lng, area:this.nearest(d.lat, d.lng), note:d.note.trim(), status:'open', votes:1, solvedVotes:0,
+        hours:0, anon:d.anon, author: d.anon ? 'Anonymous' : (u ? u.name : 'Resident'), photo:d.photo, comments:[] };
+      this.setState({
+        reports: [rec, ...S.reports], nextId: id + 1, step: 5,
+        lastRef: this.ref(rec), lastOffice: this.cat(d.cat).office
+      });
+    };
+
+    // ── detail
+    const cur = S.reports.find(r => r.id === S.openId) || S.reports[0] || SEED[0];
+    const curCat = this.cat(cur.cat);
+    const patch = (fn) => this.setState({ reports: S.reports.map(r => r.id === cur.id ? fn(r) : r) });
+
+    // ── map pins + list
+    const vis = this.visible();
+    const mapPins = vis.map(r => {
+      const c = this.cat(r.cat);
+      return {
+        code: c.code,
+        onOpen: () => openReport(r.id),
+        style: { position:'absolute', left: r.x + '%', top: r.y + '%', transform:'translate(-50%,-50%)',
+          background:'transparent', border:'none', padding:0, cursor:'pointer' },
+        chipStyle: { display:'block', padding:'3px 6px', fontFamily:'var(--font-heading)', fontSize:'12px',
+          letterSpacing:'0.06em', whiteSpace:'nowrap', border:'1px solid var(--color-divider)',
+          ...this.pinFill(r.status) }
+      };
+    });
+
+    const filters = [{ id:'all', label:'All' }, { id:'open', label:'Unresolved' }, { id:'resolved', label:'Resolved' }]
+      .concat(CATS.map(c => ({ id:c.id, label:c.name })))
+      .map(f => ({
+        label: f.label, onPick: () => this.setState({ filter: f.id }),
+        style: {
+          fontSize:'13px', padding:'5px 12px',
+          border:'1px solid ' + (S.filter === f.id ? 'var(--color-accent)' : 'var(--color-divider)'),
+          background: S.filter === f.id ? 'var(--color-accent)' : 'transparent',
+          color: S.filter === f.id ? 'var(--color-bg)' : 'inherit'
+        }
+      }));
+
+    const rowify = (r) => {
+      const c = this.cat(r.cat);
+      return {
+        ref: this.ref(r), code: c.code, catName: c.name, note: r.note,
+        landmark: r.area, ago: this.ago(r.hours), votes: r.votes,
+        status: STATUS_LABEL[r.status], statusStyle: this.statusStyle(r.status),
+        onOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); openReport(r.id); },
+        advanceLabel: r.status === 'open' ? 'Start work' : (r.status === 'in_progress' ? 'Mark resolved' : 'Reopen'),
+        onAdvance: () => {
+          const next = r.status === 'open' ? 'in_progress' : (r.status === 'in_progress' ? 'resolved' : 'open');
+          this.setState({ reports: S.reports.map(x => x.id === r.id ? { ...x, status: next } : x) });
+          this.flash(this.ref(r) + ' → ' + STATUS_LABEL[next]);
+        },
+        onDelete: () => this.setState({ deleteId: r.id })
+      };
+    };
+
+    // ── desk
+    const unseen = scope.filter(r => S.seen.indexOf(r.id) === -1);
+    const deskStats = [
+      { value: scope.length, label:'In your scope' },
+      { value: scope.filter(r => r.status === 'open').length, label:'Awaiting action' },
+      { value: scope.filter(r => r.status === 'in_progress').length, label:'In progress' },
+      { value: scope.filter(r => r.status === 'resolved').length, label:'Resolved' }
+    ].map((s, i) => ({ ...s, style: { padding:'18px 20px', borderRight: i < 3 ? '1px solid var(--color-divider)' : 'none' } }));
+
+    const notifications = scope.slice().sort((a, b) => a.hours - b.hours).slice(0, 8).map(r => {
+      const isNew = S.seen.indexOf(r.id) === -1;
+      return {
+        title: this.cat(r.cat).name, body: r.note.slice(0, 90) + (r.note.length > 90 ? '…' : ''),
+        ago: this.ago(r.hours),
+        onOpen: () => { this.setState({ seen: S.seen.concat([r.id]) }); openReport(r.id); },
+        style: { textAlign:'left', cursor:'pointer', fontFamily:'var(--font-body)', color:'inherit',
+          padding:'12px', border:'1px solid ' + (isNew ? 'var(--color-accent)' : 'var(--color-divider)'),
+          background: isNew ? 'var(--color-accent-100)' : 'transparent' },
+        dotStyle: { width:'8px', height:'8px', background: isNew ? 'var(--color-accent)' : 'var(--color-neutral-400)' }
+      };
+    });
+
+    // ── weekly summary (staff only; dept heads see only their own section)
+    const sum = (u && u.role !== 'citizen') ? scope : [];
+    const sumTotal = sum.length || 1;
+    const sumResolved = sum.filter(r => r.status === 'resolved').length;
+    const counts = {};
+    sum.forEach(r => { counts[r.cat] = (counts[r.cat] || 0) + 1; });
+    const ordered = Object.keys(counts).map(k => ({ id:k, n:counts[k] })).sort((a, b) => b.n - a.n);
+    const shades = ['var(--color-accent-900)','var(--color-accent-800)','var(--color-accent-700)','var(--color-accent-600)','var(--color-accent-500)','var(--color-accent-400)','var(--color-accent-300)','var(--color-accent-200)','var(--color-neutral-400)','var(--color-neutral-300)','var(--color-neutral-200)'];
+    let a0 = -Math.PI / 2;
+    const pie = ordered.map((o, i) => {
+      const frac = o.n / sumTotal;
+      const a1 = a0 + frac * Math.PI * 2;
+      const R = 90, cx = 100, cy = 100;
+      const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0);
+      const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+      const large = frac > 0.5 ? 1 : 0;
+      const d = 'M ' + cx + ' ' + cy + ' L ' + x0.toFixed(2) + ' ' + y0.toFixed(2) +
+        ' A ' + R + ' ' + R + ' 0 ' + large + ' 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' Z';
+      a0 = a1;
+      const fill = shades[i % shades.length];
+      return { d, fill, name: this.cat(o.id).name, pct: Math.round(frac * 100) + '%',
+        swatch: { width:'12px', height:'12px', flex:'none', background: fill } };
+    });
+
+    const bars = ordered.slice(0, 8).map(o => {
+      const rs = sum.filter(r => r.cat === o.id);
+      const sv = rs.filter(r => r.status === 'resolved').length;
+      const max = ordered.length ? ordered[0].n : 1;
+      return {
+        name: this.cat(o.id).name, total: o.n,
+        solvedStyle: { width: (sv / max * 100) + '%', background:'var(--color-accent-900)' },
+        openStyle: { width: ((o.n - sv) / max * 100) + '%', background:'var(--color-accent-300)' }
+      };
+    });
+
+    const dayCounts = [3, 5, 2, 6, 4, 7, 3];
+    const dmax = 7;
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((label, i) => ({
+      label, n: dayCounts[i],
+      style: { width:'100%', height: (dayCounts[i] / dmax * 100) + '%',
+        background: i === 5 ? 'var(--color-accent-900)' : 'var(--color-accent-500)' }
+    }));
+
+    const weekStats = [
+      { value: sum.length, label:'Reports this week' },
+      { value: sumResolved, label:'Resolved' },
+      { value: sum.length - sumResolved, label:'Still outstanding' },
+      { value: Math.round(sumResolved / sumTotal * 100) + '%', label:'Resolution rate' }
+    ].map((s, i) => ({ ...s, style: { padding:'20px 22px', borderRight: i < 3 ? '1px solid var(--color-divider)' : 'none' } }));
+
+    return {
+      cityName, hotline: this.props.hotline ?? '911',
+      isDark: S.dark, isLight: !S.dark,
+      isCitizen: !u || u.role === 'citizen',
+      tabHome: S.screen === 'landing' ? 'on' : '',
+      tabMap: (S.screen === 'map' || S.screen === 'detail') ? 'on' : '',
+      tabDesk: S.screen === 'admin' ? 'on' : '',
+      tabSummary: S.screen === 'summary' ? 'on' : '',
+      tabAccount: S.screen === 'auth' ? 'on' : '',
+      accountTabLabel: u ? 'Account' : 'Sign in',
+      goAccountTab: () => this.setState({ screen: 'auth', authStep: u ? 'account' : 'google' }),
+      themeLabel: S.dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => {
+        const d = !S.dark;
+        document.documentElement.classList.toggle('dark', d);
+        this.setState({ dark: d });
+      },
+      goHome: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ screen:'landing' }); },
+      goMap: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ screen:'map' }); },
+      goSummary: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ screen:'summary' }); },
+      goAdmin: go('admin'), goAuth: go('auth'),
+      isLanding: S.screen === 'landing', isAuth: S.screen === 'auth', isNew: S.screen === 'new',
+      isMap: S.screen === 'map', isDetail: S.screen === 'detail', isAdmin: S.screen === 'admin',
+      isSummary: S.screen === 'summary' && !!u && u.role !== 'citizen',
+      sumTotal: sum.length,
+      summaryScopeNote: u && u.dept === 'mayor'
+        ? 'Published every Monday 08:00 to the Office of the Mayor — all departments, Cebu City-wide.'
+        : (u ? 'Published every Monday 08:00. Figures cover reports routed to ' + DEPT_LABEL[u.dept] + ' only.' : ''),
+
+      signedIn: !!u, signedOut: !u,
+      userName: u ? (u.role !== 'citizen' && u.dept !== 'mayor' ? DEPT_LABEL[u.dept] : u.name) : '',
+      userRoleLabel: u ? (u.role === 'citizen' ? 'Verified resident' : (u.dept === 'mayor' ? DEPT_LABEL[u.dept] : 'Department head')) : '',
+      isStaff: !!u && u.role !== 'citizen',
+      canDelete: !!u && (u.dept === 'mayor'),
+      hasUnseen: unseen.length > 0, unseenCount: unseen.length,
+      signOut: () => this.setState({ user: null, screen: 'landing' }),
+
+      authIsAccount: S.authStep === 'account' && !!u,
+      authIsGoogle: !(S.authStep === 'account' && !!u),
+      myCount: u ? S.reports.filter(r => r.author === u.name).length : 0,
+      myResolved: u ? S.reports.filter(r => r.author === u.name && r.status === 'resolved').length : 0,
+      googleSignIn: () => {
+        const next = S.pendingNext;
+        this.setState({ user: { name:'Ma. Cristina Abellana', role:'citizen', dept:null }, screen: next ? 'new' : 'map', pendingNext: null, step: 1, draft: { cat:null, lat:null, lng:null, photo:null, photoName:'', note:'', anon:false } });
+        this.flash('Signed in as cristina.abellana@gmail.com');
+      },
+      staffAccounts: STAFF.map(s => ({
+        office: DEPT_LABEL[s.dept], person: s.person || '', scope: s.scope,
+        onPick: () => this.setState({ user: { name: s.person || DEPT_LABEL[s.dept], role:'staff', dept: s.dept }, screen: 'admin' })
+      })),
+
+      statTotal: total, statResolved: resolved, statDays: '4.2',
+      heroPins, steps, categories, startReport,
+
+      wizardSteps,
+      stepCat: S.step === 1, stepPin: S.step === 2, stepPhoto: S.step === 3, stepNote: S.step === 4, stepDone: S.step === 5,
+      onMapClick, hasPin: S.draft.lat != null,
+      draftCode: dcat ? dcat.code : '—', draftCatName: dcat ? dcat.name : '—', draftOffice: dcat ? dcat.office : '—',
+      draftCoords: this.coords(S.draft.lat, S.draft.lng),
+      draftLandmark: S.draft.lat == null ? 'Tap the map' : this.nearest(S.draft.lat, S.draft.lng),
+      pinDisabled: S.draft.lat == null,
+      useMyLocation: () => this.setState({ draft: { ...S.draft, lat: 10.3103, lng: 123.8918 } }),
+      nextFromPin: () => this.setState({ step: 3 }),
+      backToCat: () => this.setState({ step: 1 }),
+      backToPin: () => this.setState({ step: 2 }),
+      backToPhoto: () => this.setState({ step: 3 }),
+      nextFromPhoto: () => this.setState({ step: 4 }),
+      onPhotoPick, hasPhoto: !!S.draft.photo, noPhoto: !S.draft.photo,
+      draftPhotoStyle: { width:'100%', height:'100%', backgroundImage: 'url(' + (S.draft.photo || BLANK) + ')', backgroundSize:'cover', backgroundPosition:'center' }, photoName: S.draft.photoName,
+      photoStatus: S.draft.photo ? 'Attached' : 'None',
+      note: S.draft.note, noteLimit: this.limit(),
+      noteCount: S.draft.note.length + ' / ' + this.limit(),
+      setNote: (e) => this.setState({ draft: { ...S.draft, note: e.target.value.slice(0, this.limit()) } }),
+      anon: S.draft.anon,
+      toggleAnon: () => this.setState({ draft: { ...S.draft, anon: !S.draft.anon } }),
+      filedBy: S.draft.anon ? 'Anonymous' : (u ? u.name : 'Resident'),
+      submitDisabled: S.draft.note.trim().length < 8,
+      submitReport, lastRef: S.lastRef, lastOffice: S.lastOffice,
+
+      filters, mapPins, visibleReports: vis.map(rowify),
+      listCount: vis.length + ' report' + (vis.length === 1 ? '' : 's') + ' shown',
+
+      dRef: this.ref(cur), dCode: curCat.code, dCatName: curCat.name, dOffice: curCat.office,
+      dStatus: STATUS_LABEL[cur.status], dStatusStyle: this.statusStyle(cur.status),
+      dNote: cur.note, dLandmark: cur.area, dCoords: this.coords(cur.lat, cur.lng),
+      dAgo: this.ago(cur.hours), dAuthor: cur.author, dVotes: cur.votes, dSolvedVotes: cur.solvedVotes,
+      dHasPhoto: !!cur.photo, dNoPhoto: !cur.photo, dPhotoStyle: { width:'100%', height:'100%', backgroundImage: 'url(' + (cur.photo || BLANK) + ')', backgroundSize:'cover', backgroundPosition:'center' },
+      dDate: 'Week 32 · ' + this.ago(cur.hours),
+      dComments: cur.comments.map(c => ({ ...c, badgeStyle: c.badge === 'City staff'
+        ? { background:'var(--color-accent-900)', color:'var(--color-bg)' } : {} })),
+      dCommentCount: cur.comments.length,
+      commentText: S.commentText,
+      setComment: (e) => this.setState({ commentText: e.target.value }),
+      postComment: () => {
+        const t = S.commentText.trim();
+        if (!t) return;
+        const author = u ? (u.role === 'citizen' ? u.name : DEPT_LABEL[u.dept]) : 'Resident';
+        const badge = u && u.role !== 'citizen' ? 'City staff' : 'Resident';
+        patch(r => ({ ...r, comments: r.comments.concat([{ author, badge, text: t, ago: 'just now' }]) }));
+        this.setState({ commentText: '' });
+      },
+      voteUp: () => this.requireAuth(() => { patch(r => ({ ...r, votes: r.votes + 1 })); this.flash('Confirmation recorded'); }),
+      voteSolved: () => this.requireAuth(() => { patch(r => ({ ...r, solvedVotes: r.solvedVotes + 1 })); this.flash('Marked as looks solved'); }),
+      setInProgress: () => { patch(r => ({ ...r, status:'in_progress' })); this.flash('Status → In progress'); },
+      setResolved: () => { patch(r => ({ ...r, status:'resolved' })); this.flash('Status → Resolved'); },
+      askDeleteCurrent: () => this.setState({ deleteId: cur.id }),
+
+      deskTitle: u && u.dept === 'mayor' ? "Office of the Mayor — desk" : (u ? DEPT_LABEL[u.dept] + ' — desk' : 'Desk'),
+      deskSubtitle: u && u.dept === 'mayor'
+        ? 'Every report filed in Cebu City, in one queue. You are copied on all of them.'
+        : 'Reports routed to your office. You are notified the moment one is filed.',
+      deskStats, deskRows: scope.slice().sort((a, b) => a.hours - b.hours).map(rowify), notifications,
+      markAllSeen: () => this.setState({ seen: S.reports.map(r => r.id) }),
+
+      weekLabel: 'Week 32 · 3–9 August', weekStats, pie, bars, days,
+
+      showDelete: S.deleteId != null,
+      deleteRef: S.deleteId != null ? (() => { const r = S.reports.find(x => x.id === S.deleteId); return r ? this.ref(r) : ''; })() : '',
+      cancelDelete: () => this.setState({ deleteId: null }),
+      confirmDelete: () => {
+        this.setState({ reports: S.reports.filter(r => r.id !== S.deleteId), deleteId: null,
+          screen: S.screen === 'detail' ? 'admin' : S.screen });
+        this.flash('Report deleted and archived');
+      },
+
+      hasToast: !!S.toast, toast: S.toast
+    };
+  }
+}
+
+</script>
+</body>
+</html>
